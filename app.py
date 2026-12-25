@@ -41,7 +41,7 @@ KUPON = {
 
 st.set_page_config(page_title="Ada pesan buat kamu 💌", page_icon="💌")
 
-if "halaman" not in st.session_state:
+if not isinstance(st.session_state.get("halaman"), int):
     st.session_state.halaman = 1
     st.session_state.nolak = 0
 
