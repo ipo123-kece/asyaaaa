@@ -27,50 +27,115 @@ RAYUAN_NOLAK = [
     "Tombol 'Nggak' lagi rusak, pencet yang satunya aja 😌",
 ]
 
+JANJI = [
+    "Dengerin cerita kamu, termasuk yang episodenya panjang 📖",
+    "Nggak rebutan suapan terakhir (diusahakan) 🍟",
+    "Minta maaf duluan kalau aku salah, bukan malah ngelawak 🙇",
+    "Tetap pilih kamu, di hari seru maupun hari capek 🤍",
+]
+KUPON = {
+    "🍜 Kupon Jajan": "Berlaku untuk 1x jajan sepuasnya. Ipooo yang bayar!",
+    "🤗 Kupon Peluk": "Bisa dipakai kapan aja, tanpa masa kedaluwarsa.",
+    "😤 Kupon Ngambek": "1x boleh ngambek, Ipooo wajib bujuk sampai senyum.",
+}
+
 st.set_page_config(page_title="Ada pesan buat kamu 💌", page_icon="💌")
 
 if "halaman" not in st.session_state:
-    st.session_state.halaman = "tanya"
+    st.session_state.halaman = 1
     st.session_state.nolak = 0
 
+TOTAL = 7
 
-def jawab_ya():
-    st.session_state.halaman = "pesan"
+
+def pindah(langkah):
+    st.session_state.halaman += langkah
 
 
 def jawab_nggak():
     st.session_state.nolak += 1
 
 
-if st.session_state.halaman == "tanya":
+def ulang():
+    st.session_state.halaman = 1
+    st.session_state.nolak = 0
+
+
+def navigasi(teks_lanjut):
+    st.write("")
+    kiri, kanan = st.columns([1, 2])
+    kiri.button("⬅️ Balik", on_click=pindah, args=(-1,), use_container_width=True)
+    kanan.button(
+        teks_lanjut,
+        on_click=pindah,
+        args=(1,),
+        type="primary",
+        use_container_width=True,
+    )
+
+
+halaman = st.session_state.halaman
+st.progress(halaman / TOTAL)
+
+if halaman == 1:
     st.title(f"Hai, {NAMA_PASANGAN}! 👋")
     st.subheader("Kamu sayang aku nggak? 👉👈")
-
     nolak = st.session_state.nolak
     if nolak > 0:
         st.warning(RAYUAN_NOLAK[(nolak - 1) % len(RAYUAN_NOLAK)])
-
-    # Makin sering ditolak, tombol "Sayang" makin lebar
-    lebar_ya = 1 + nolak
-    kolom_ya, kolom_nggak = st.columns([lebar_ya, 1])
+    kolom_ya, kolom_nggak = st.columns([1 + nolak, 1])
     kolom_ya.button(
         "Sayang banget 💖",
-        on_click=jawab_ya,
+        on_click=pindah,
+        args=(1,),
         type="primary",
         use_container_width=True,
     )
     if nolak < len(RAYUAN_NOLAK):
         kolom_nggak.button("Nggak 😜", on_click=jawab_nggak, use_container_width=True)
 
-else:
+elif halaman == 2:
     st.balloons()
     st.title("Yeay, aku juga sayang kamu! 🥰")
+    st.write("Sebentar, jangan ditutup dulu. Ipooo punya sesuatu buat kamu...")
+    navigasi("Apa tuh? 👀")
+
+elif halaman == 3:
+    st.title("Surat kecil 💌")
     st.markdown(f"### Buat {NAMA_PASANGAN},")
     st.write(PESAN)
+    navigasi("Lanjut, masih ada 🌷")
 
-    st.markdown("### Kenapa aku sayang kamu?")
+elif halaman == 4:
+    st.title("Kenapa aku sayang kamu? 🎁")
+    st.write("Buka satu-satu ya.")
     for i, alasan in enumerate(ALASAN, start=1):
-        with st.expander(f"Alasan #{i} 🎁"):
+        with st.expander(f"Alasan #{i}"):
             st.write(alasan)
+    navigasi("Udah dibuka semua ✨")
 
-    st.markdown(f"**Dengan cinta,**  \n{NAMA_KAMU} ❤️")
+elif halaman == 5:
+    st.title("Janji-janji Ipooo 🤞")
+    st.write("Centang yang mau kamu tagih:")
+    for janji in JANJI:
+        st.checkbox(janji)
+    navigasi("Oke, dicatat 📝")
+
+elif halaman == 6:
+    st.title("Hadiah buat kamu 🎟️")
+    st.write("Pilih satu kupon, lalu screenshot dan kirim ke Ipooo!")
+    pilihan = st.radio("Mau yang mana?", list(KUPON), index=None)
+    if pilihan:
+        st.success(KUPON[pilihan])
+    navigasi("Satu lagi... 💍")
+
+else:
+    st.snow()
+    st.title(f"{NAMA_PASANGAN}, makasih udah jadi rumahku 🏡")
+    st.write(
+        "Kalau disuruh milih lagi dari awal, aku tetap bakal cari kamu. "
+        "Mungkin pakai nyasar dikit, tapi pasti ketemu. 🤭"
+    )
+    st.markdown("## I love you, Asyaaaa ❤️")
+    st.markdown(f"**Dengan cinta,**  \n{NAMA_KAMU}")
+    st.button("Baca lagi dari awal 🔁", on_click=ulang)
